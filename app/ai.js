@@ -114,6 +114,37 @@ const services = [
     ],
   },
   {
+    name: "OpenCode Go",
+    key: /^oc_sk_/,
+    keyPage: "opencode",
+    models: [
+      {
+        connection: "opencode",
+        id: "deepseek-v4.1-flash",
+        name: "DeepSeek V4.1 Flash 1214",
+        detail: terra,
+      },
+      {
+        connection: "opencode",
+        id: "deepseek-v4.1-flash-fast",
+        name: "DeepSeek V4.1 Flash 1214 Fast",
+        detail: terra,
+      },
+      {
+        connection: "opencode",
+        id: "glm-5.3-flash",
+        name: "GLM-5.3-Flash",
+        detail: terra,
+      },
+      {
+        connection: "opencode",
+        id: "qwen3.8-flash",
+        name: "Qwen3.8 Flash",
+        detail: terra,
+      },
+    ],
+  },
+  {
     name: "DeepSeek",
     keyPage: "deepseek",
     models: [
@@ -140,7 +171,13 @@ const services = [
   },
 ];
 // Services whose whole catalogue can be browsed one level down.
-const browsable = ["openrouter", "vercel", "deepseek", "trustedrouter"];
+const browsable = [
+  "openrouter",
+  "vercel",
+  "deepseek",
+  "trustedrouter",
+  "opencode",
+];
 const chatModels = [
   {
     id: "gpt-6.1-terra",

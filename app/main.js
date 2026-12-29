@@ -67,6 +67,12 @@ const MiniCPM = require("./minicpm");
 const { Vercel, CustomGateway, gatewayModels } = require("./vercel");
 const { DeepSeek, deepseekModels } = require("./deepseek");
 const {
+  OpenCodeGo,
+  models: opencodeModels,
+  usage: opencodeUsage,
+} = require("./opencode");
+const { Speaker, voices: ttsVoices, voiceId, rateValue } = require("./tts");
+const {
   ready,
   whisperReady,
   discover,
@@ -96,6 +102,7 @@ const {
   reviewLevel,
   askLess,
   listensOnOpen,
+  migrateOpenCode,
 } = require("./providers");
 const { scrollCheck } = require("./controls/outcome");
 const {
@@ -314,6 +321,10 @@ let config = {},
   startedAtLogin = false;
 let toBar = (...message) => bar.webContents.send(...message);
 const ui = (name, data) => bar && !bar.isDestroyed() && toBar("ui", name, data);
+const speaker = new Speaker({
+  send: (data) => ui("speak", data),
+  onError: (error) => console.warn("Speech:", error?.message || error),
+});
 // What the menu says while something happens.
 let doingNow = "";
 const status = (text) => {
@@ -900,6 +911,7 @@ function change(name, value) {
   write(next);
   if (name === "oneWindow" || name === "shareControls") request = undefined;
   if (name === "automaticUpdates") updates.schedule(value);
+  if (["speakReplies", "ttsVoice", "ttsRate"].includes(name)) speaker.stop();
   if (name === "show") applyPresence();
   // These shape a session, so the next request starts a new one.
   if (
@@ -948,6 +960,10 @@ function settings() {
     language: languageCode(config.language),
     languages: languageCatalog(),
     preferences: config.preferences || "",
+    speakReplies: config.speakReplies !== false,
+    ttsVoice: voiceId(config.ttsVoice),
+    ttsRate: rateValue(config.ttsRate),
+    ttsVoices,
     slow: !!config.slow,
     reviewMode: reviewMode(),
     shareControls: namesShared(),
@@ -1270,6 +1286,7 @@ handle("models", async () => {
     deepseek: async () =>
       deepseekModels(readKey("deepseek", config, safeStorage, providerEnv)),
     chatgpt: () => account(false),
+    opencode: async () => opencodeModels(),
     ollama: async () =>
       (await discover("ollama", fetch, false)).models.map((id) => ({ id })),
     custom: async () =>
@@ -1281,6 +1298,15 @@ handle("models", async () => {
       ).models.filter((m) => m.sees !== false && !m.busy),
   }[id];
   return list ? (await list()).map((m) => ({ id: m.id })) : [];
+});
+handle("opencodeUsage", async () => {
+  if (provider() !== "opencode") return null;
+  return opencodeUsage(readKey("opencode", config, safeStorage, providerEnv));
+});
+const testSpeech = "Oi! Aqui é o Opensky. É assim que vou responder.";
+handle("testVoice", () => {
+  speaker.speak(testSpeech, { voice: config.ttsVoice, rate: config.ttsRate });
+  return true;
 });
 const openMicrophone = () =>
   shell.openExternal(
@@ -1963,6 +1989,7 @@ async function followedStep(action, { hand, atApp }) {
   return false;
 }
 function cancel({ keepWarm = true } = {}) {
+  speaker.stop();
   clearThinkingBar();
   browser.cancel();
   // Words can interrupt before we know the whole command.
@@ -2014,6 +2041,7 @@ function listeningTip() {
 const ranHere = (request) =>
   !!request && (request.number !== undefined || isWorkflow(request.text));
 function finish(message, kind = "done") {
+  speaker.stop();
   clearThinkingBar();
   const here =
     lesson || request === null || (!request && voice) || ranHere(request);
@@ -2055,6 +2083,13 @@ function finish(message, kind = "done") {
   busy = waiting = false;
   if (holding === "interrupted") holding = "clicked";
   end(kind, message);
+  if (
+    kind === "reply" &&
+    config.speakReplies !== false &&
+    !lesson &&
+    !hearsDirectly()
+  )
+    speaker.speak(message, { voice: config.ttsVoice, rate: config.ttsRate });
   ui("busy", false);
   if (!voice) {
     if (!numbers.active) globalShortcut.unregister("Escape");
@@ -3251,6 +3286,7 @@ function connect() {
     throw Error("Check your " + serviceName(mode) + " API key.");
   const Client = {
     chatgpt: Subscription,
+    opencode: OpenCodeGo,
     openai: OpenAI,
     google: Google,
     api: Live,
@@ -3543,6 +3579,7 @@ const links = {
     "https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys&title=AI+Gateway+API+Keys",
   deepseek: "https://platform.deepseek.com/api_keys",
   trustedrouter: "https://trustedrouter.com/console/api-keys",
+  opencode: "https://opencode.ai/console",
   voiceGuide:
     "https://github.com/saadkamal/opensky/blob/main/docs/local.md#add-voice-with-whisper",
 };
@@ -4313,6 +4350,10 @@ else
       } catch {
         console.warn("Could not read preferences. Using defaults.");
       }
+    }
+    if (!waylandOnly) {
+      const migrated = migrateOpenCode(config, safeStorage);
+      if (migrated !== config) write(migrated);
     }
     packagedWhisper();
     useConnectorFolder(path.join(app.getPath("userData"), "connector"));

@@ -27,6 +27,8 @@ contextBridge.exposeInMainWorld("sky", {
         "set",
         "connect",
         "models",
+        "opencodeUsage",
+        "testVoice",
         "permissions",
         "testAccess",
         "shortcut",

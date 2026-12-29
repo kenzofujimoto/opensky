@@ -25,6 +25,10 @@ const providers = {
     env: "AI_GATEWAY_API_KEY",
     Client: () => require("../vercel").Vercel,
   },
+  opencode: {
+    env: "OPENCODE_API_KEY",
+    Client: () => require("../opencode").OpenCodeGo,
+  },
   custom: {
     env: "OPENSKY_CUSTOM_BASE_URL",
     key: "OPENSKY_CUSTOM_API_KEY",

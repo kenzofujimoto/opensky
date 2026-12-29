@@ -2,6 +2,7 @@ const { serviceName } = require("./ai");
 const { untrusted } = require("./certificates");
 const { googleLocationError, openaiLocationError } = require("./trouble");
 const { wholeMessage, refusal } = require("./chat-stream");
+const { checkKey: checkOpenCodeKey } = require("./opencode");
 const {
   normalizeBaseUrl,
   chatCompletionsPath,
@@ -42,6 +43,7 @@ function unanswered(error, provider, text, values) {
     : new Refused(text, values);
 }
 async function checkKey(id, model, key, request = fetch) {
+  if (id === "opencode") return checkOpenCodeKey(key, request);
   const service = serviceName(id);
   const values = { service };
   // TrustedRouter lists its models to anyone, so only a real request can tell.

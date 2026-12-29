@@ -20,6 +20,7 @@ const steps = [
   "chatgpt",
   "local",
   "key",
+  "opencode",
   "server",
   "access",
   "shortcut",

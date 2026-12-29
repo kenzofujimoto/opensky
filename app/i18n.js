@@ -1107,6 +1107,34 @@ const korean = {
   "Missing local transcript.": "음성 인식 결과를 받지 못했습니다.",
   "Codex request failed.":
     "ChatGPT 연결 프로그램이 요청을 처리하지 못했습니다.",
+  "OpenCode Go plan": "OpenCode Go 요금제",
+  "5 hours: {rolling}% · Week: {weekly}% · Month: {monthly}%":
+    "5시간: {rolling}% · 주간: {weekly}% · 월간: {monthly}%",
+  "Uses your Go plan allowance": "Go 요금제 사용량을 사용합니다",
+  "Spoken replies": "음성 응답",
+  "Speak replies": "응답 읽어 주기",
+  "Uses Microsoft’s free online voices. Reply text is sent to Microsoft.":
+    "Microsoft의 무료 온라인 음성을 사용합니다. 응답 텍스트가 Microsoft로 전송됩니다.",
+  "Reply voice": "응답 음성",
+  "Speaking speed": "말하기 속도",
+  Slower: "느리게",
+  Faster: "빠르게",
+  "Test voice": "음성 테스트",
+  "Use OpenCode Go": "OpenCode Go 사용",
+  "Uses your Go plan. Paste its key.":
+    "Go 요금제를 사용합니다. 키를 붙여 넣으세요.",
+  "OpenCode Go API key": "OpenCode Go API 키",
+  "Paste your OpenCode Go API key": "OpenCode Go API 키 붙여 넣기",
+  "Encrypted on {computer}. Only ever sent to OpenCode.":
+    "{computer}에 암호화되어 저장됩니다. OpenCode로만 전송됩니다.",
+  "Paste the API key from your OpenCode Console. Requests use your Go plan allowance, not pay-as-you-go credit.":
+    "OpenCode 콘솔의 API 키를 붙여 넣으세요. 요청은 종량제 크레딧이 아니라 Go 요금제 사용량에서 차감됩니다.",
+  "OpenCode Go listed no models that can see.":
+    "OpenCode Go에 화면을 볼 수 있는 모델이 없습니다.",
+  "OpenCode Go needs an active Go plan. Check your subscription in the OpenCode Console.":
+    "OpenCode Go에 활성 Go 요금제가 필요합니다. OpenCode 콘솔에서 구독을 확인하세요.",
+  "OpenCode Go refused the request because the session id was missing.":
+    "세션 ID가 없어서 OpenCode Go가 요청을 거부했습니다.",
 };
 
 const simplifiedChinese = {
@@ -2169,6 +2197,33 @@ const simplifiedChinese = {
   "Use an address that starts with https://. Without it, only servers on your own network are allowed.":
     "请使用以 https:// 开头的地址。否则只能连接你自己网络中的服务器。",
   "Codex request failed.": "ChatGPT 连接器未能处理请求。",
+  "OpenCode Go plan": "OpenCode Go 套餐",
+  "5 hours: {rolling}% · Week: {weekly}% · Month: {monthly}%":
+    "5 小时：{rolling}% · 每周：{weekly}% · 每月：{monthly}%",
+  "Uses your Go plan allowance": "消耗你的 Go 套餐额度",
+  "Spoken replies": "语音回复",
+  "Speak replies": "朗读回复",
+  "Uses Microsoft’s free online voices. Reply text is sent to Microsoft.":
+    "使用 Microsoft 的免费在线语音。回复文本会发送给 Microsoft。",
+  "Reply voice": "回复语音",
+  "Speaking speed": "语速",
+  Slower: "较慢",
+  Faster: "较快",
+  "Test voice": "试听语音",
+  "Use OpenCode Go": "使用 OpenCode Go",
+  "Uses your Go plan. Paste its key.": "使用你的 Go 套餐。粘贴密钥即可。",
+  "OpenCode Go API key": "OpenCode Go API 密钥",
+  "Paste your OpenCode Go API key": "粘贴你的 OpenCode Go API 密钥",
+  "Encrypted on {computer}. Only ever sent to OpenCode.":
+    "在{computer}上加密保存。只会发送给 OpenCode。",
+  "Paste the API key from your OpenCode Console. Requests use your Go plan allowance, not pay-as-you-go credit.":
+    "粘贴 OpenCode 控制台里的 API 密钥。请求会消耗你的 Go 套餐额度，而不是按量付费余额。",
+  "OpenCode Go listed no models that can see.":
+    "OpenCode Go 没有列出能看屏幕的模型。",
+  "OpenCode Go needs an active Go plan. Check your subscription in the OpenCode Console.":
+    "OpenCode Go 需要有效的 Go 套餐。请在 OpenCode 控制台检查订阅。",
+  "OpenCode Go refused the request because the session id was missing.":
+    "由于缺少会话 ID，OpenCode Go 拒绝了请求。",
 };
 
 const traditionalChinese = {
@@ -3232,6 +3287,33 @@ const traditionalChinese = {
   "Use an address that starts with https://. Without it, only servers on your own network are allowed.":
     "請使用以 https:// 開頭的位址。否則只能連接你自己網路中的伺服器。",
   "Codex request failed.": "ChatGPT 連接器無法處理請求。",
+  "OpenCode Go plan": "OpenCode Go 方案",
+  "5 hours: {rolling}% · Week: {weekly}% · Month: {monthly}%":
+    "5 小時：{rolling}% · 每週：{weekly}% · 每月：{monthly}%",
+  "Uses your Go plan allowance": "使用你的 Go 方案額度",
+  "Spoken replies": "語音回覆",
+  "Speak replies": "朗讀回覆",
+  "Uses Microsoft’s free online voices. Reply text is sent to Microsoft.":
+    "使用 Microsoft 的免費線上語音。回覆文字會傳送給 Microsoft。",
+  "Reply voice": "回覆語音",
+  "Speaking speed": "語速",
+  Slower: "較慢",
+  Faster: "較快",
+  "Test voice": "試聽語音",
+  "Use OpenCode Go": "使用 OpenCode Go",
+  "Uses your Go plan. Paste its key.": "使用你的 Go 方案。貼上金鑰即可。",
+  "OpenCode Go API key": "OpenCode Go API 金鑰",
+  "Paste your OpenCode Go API key": "貼上你的 OpenCode Go API 金鑰",
+  "Encrypted on {computer}. Only ever sent to OpenCode.":
+    "在{computer}上加密儲存。只會傳送給 OpenCode。",
+  "Paste the API key from your OpenCode Console. Requests use your Go plan allowance, not pay-as-you-go credit.":
+    "貼上 OpenCode 主控台的 API 金鑰。請求會使用你的 Go 方案額度，而不是按用量付費餘額。",
+  "OpenCode Go listed no models that can see.":
+    "OpenCode Go 沒有列出能看螢幕的模型。",
+  "OpenCode Go needs an active Go plan. Check your subscription in the OpenCode Console.":
+    "OpenCode Go 需要有效的 Go 方案。請在 OpenCode 主控台檢查訂閱。",
+  "OpenCode Go refused the request because the session id was missing.":
+    "由於缺少工作階段 ID，OpenCode Go 拒絕了請求。",
 };
 
 const translations = {

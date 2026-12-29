@@ -45,6 +45,7 @@
   },
   "build": {
     "appId": "app.opensky.desktop",
+    "copyright": "Saad Kamal and Opensky contributors. Fork changes by Kenzo Fujimoto.",
     "files": [
       "app/**",
       "assets/**",
@@ -53,7 +54,7 @@
     "npmRebuild": false,
     "publish": {
       "provider": "generic",
-      "url": "https://github.com/saadkamal/opensky/releases/latest/download/",
+      "url": "https://github.com/kenzofujimoto/opensky/releases/latest/download/",
       "publisherName": [
         "Monstar Lab Pte Ltd"
       ]
@@ -201,6 +202,7 @@
     "@tesseract.js-data/eng": "1.0.0",
     "electron-updater": "6.8.11",
     "koffi": "^3.5.0",
+    "node-edge-tts": "^1.2.12",
     "tesseract-wasm": "0.11.0",
     "ws": "^8.23.2"
   },

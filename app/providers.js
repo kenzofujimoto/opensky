@@ -29,6 +29,7 @@ const names = {
   trustedrouter: "TrustedRouter",
   routerlive: "OpenRouter",
   gemini: "Google",
+  opencode: "OpenCode Go",
 };
 // Two ways to use one service share its key.
 const slots = {
@@ -42,6 +43,7 @@ const slots = {
   trustedrouter: "trustedRouterSecret",
   routerlive: "routerSecret",
   gemini: "geminiSecret",
+  opencode: "opencodeSecret",
 };
 const variables = {
   openai: "OPENAI_API_KEY",
@@ -54,6 +56,7 @@ const variables = {
   trustedrouter: "TRUSTEDROUTER_API_KEY",
   routerlive: "OPENROUTER_API_KEY",
   gemini: "GEMINI_API_KEY",
+  opencode: "OPENCODE_API_KEY",
 };
 // Read only the provider settings we use. Keep credentials out of the
 // environment inherited by helpers, browsers and other apps we start.
@@ -93,6 +96,7 @@ const defaults = {
   studio: "",
   minicpm: "MiniCPM-o 4.5",
   chatgpt: "",
+  opencode: "deepseek-v4.1-flash",
 };
 
 // Keep existing fallback priority so adding another key does not reroute requests.
@@ -104,6 +108,7 @@ function availableKey(config, env = process.env) {
     "vercel",
     "deepseek",
     "trustedrouter",
+    "opencode",
   ].find((id) => env[variables[id]] || config[slots[id]]);
 }
 function modelSettings(config, env = process.env) {
@@ -331,7 +336,51 @@ function routerModels(data) {
       (a, b) => Number(b.audio) - Number(a.audio) || a.id.localeCompare(b.id),
     );
 }
+// An earlier setup saved OpenCode Go as a plain "own server". Move that key to
+// the dedicated connection so its session header and plan meter are used.
+const openCodeRoots = [
+  "https://opencode.ai/zen/go/v1",
+  "https://opencode.ai/zen/go/v1/openai/v1",
+  "https://opencode.ai/inference/go",
+  "https://opencode.ai/inference/go/openai/v1",
+];
+function isOpenCodeRoot(value) {
+  return (
+    typeof value === "string" &&
+    openCodeRoots.includes(value.trim().replace(/\/+$/, ""))
+  );
+}
+function migrateOpenCode(config, storage) {
+  if (
+    config?.provider !== "custom" ||
+    !isOpenCodeRoot(config.customBaseUrl) ||
+    !config.customSecret ||
+    !storage?.isEncryptionAvailable?.()
+  )
+    return config;
+  let key = "";
+  try {
+    const secret = storage.decryptString(
+      Buffer.from(config.customSecret, "base64"),
+    );
+    const prefix = config.customBaseUrl + "\n";
+    key = secret.startsWith(prefix) ? secret.slice(prefix.length) : "";
+  } catch {
+    return config;
+  }
+  if (!key) return config;
+  const model = config.models?.custom || defaults.opencode;
+  return {
+    ...config,
+    provider: "opencode",
+    models: { ...config.models, opencode: model },
+    opencodeSecret: storage.encryptString(key).toString("base64"),
+  };
+}
+
 module.exports = {
+  migrateOpenCode,
+  isOpenCodeRoot,
   takeProviderEnvironment,
   availableKey,
   modelSettings,

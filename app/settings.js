@@ -274,6 +274,29 @@ const pages = {
     const pair = livePair(prefs.provider);
     const live = isLive(prefs.provider);
     const name = tr(serviceName(prefs.provider));
+    const usage = h("div");
+    if (prefs.provider === "opencode" && prefs.configured) {
+      sky.invoke("opencodeUsage").then(
+        (meters) => {
+          if (page !== "ai" || !meters) return;
+          usage.replaceChildren(
+            tip(
+              tr("OpenCode Go plan") +
+                ": " +
+                tr(
+                  "5 hours: {rolling}% · Week: {weekly}% · Month: {monthly}%",
+                  {
+                    rolling: meters.rolling.percent,
+                    weekly: meters.weekly.percent,
+                    monthly: meters.monthly.percent,
+                  },
+                ),
+            ),
+          );
+        },
+        () => {},
+      );
+    }
     return [
       section(
         "switch",
@@ -335,6 +358,7 @@ const pages = {
             return connect(connection, prefs.models[connection] || id);
           }),
         ),
+      prefs.provider === "opencode" && prefs.configured && usage,
     ];
   },
   models() {
@@ -413,6 +437,11 @@ const pages = {
         setup("key"),
       ),
       opens(
+        "OpenCode Go",
+        tr("Uses your Go plan allowance"),
+        setup("opencode"),
+      ),
+      opens(
         tr("Your own server"),
         tr("On your network or online"),
         setup("server"),
@@ -446,8 +475,46 @@ const pages = {
           prefs.autoListen,
           attempt((on) => set("autoListen", on)),
         ),
+      h(".lab", null, tr("Spoken replies")),
+      toggles(
+        tr("Speak replies"),
+        tr(
+          "Uses Microsoft’s free online voices. Reply text is sent to Microsoft.",
+        ),
+        prefs.speakReplies !== false,
+        attempt((on) => set("speakReplies", on)),
+      ),
+      prefs.speakReplies !== false &&
+        prefs.ttsVoices?.length > 0 && [
+          h(".lab", null, tr("Reply voice")),
+          choices(
+            tr("Reply voice"),
+            prefs.ttsVoices.map((voice) => ({
+              value: voice.id,
+              title: voice.name,
+            })),
+            prefs.ttsVoice,
+            attempt((id) => set("ttsVoice", id)),
+          ),
+          h(".lab", null, tr("Speaking speed")),
+          choices(
+            tr("Speaking speed"),
+            [
+              { value: "-15%", title: tr("Slower") },
+              { value: "", title: tr("Normal"), badge: tr("Suggested") },
+              { value: "+15%", title: tr("Faster") },
+            ],
+            prefs.ttsRate,
+            attempt((rate) => set("ttsRate", rate)),
+          ),
+          two(
+            btn("sec", tr("Test voice"), () =>
+              sky.invoke("testVoice").catch(fail),
+            ),
+          ),
+        ],
       ...[hearing()].flat(),
-    ];
+    ].flat();
   },
   language() {
     const find = h("input.find", {

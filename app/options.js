@@ -1,5 +1,6 @@
 const { languageCode } = require("./languages");
 const { pointerMode } = require("./input-guard");
+const { voiceId, rates } = require("./tts");
 
 // Settings apply one at a time, as soon as someone changes them. Each has its
 // own check, so a window can't store anything else.
@@ -12,6 +13,9 @@ const options = {
   shareControls: flag,
   oneWindow: flag,
   automaticUpdates: flag,
+  speakReplies: flag,
+  ttsVoice: (value) => typeof value === "string" && voiceId(value) === value,
+  ttsRate: (value) => typeof value === "string" && rates.includes(value),
   reviewMode: (value) => ["matters", "all", "never"].includes(value),
   speed: (value) => ["", "priority", "ultrafast"].includes(value),
   pointerMode: (value) => value === pointerMode(value),

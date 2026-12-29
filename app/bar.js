@@ -33,6 +33,51 @@ let prefs,
 const video = document.createElement("video");
 video.muted = true;
 
+// Spoken replies arrive as MP3 pieces in order. A closed reply, a new task or
+// Stop drops whatever is queued and playing.
+const speechQueue = [];
+const speechUrls = new Set();
+let speechAudio = null;
+function stopSpeaking() {
+  speechQueue.length = 0;
+  if (speechAudio) {
+    speechAudio.onended = speechAudio.onerror = null;
+    speechAudio.pause();
+    speechAudio.removeAttribute("src");
+    speechAudio.load?.();
+    speechAudio = null;
+  }
+  for (const url of speechUrls) URL.revokeObjectURL(url);
+  speechUrls.clear();
+}
+function nextSpeech() {
+  if (speechAudio) return;
+  const url = speechQueue.shift();
+  if (!url) return;
+  const audio = (speechAudio = new Audio(url));
+  const finished = () => {
+    if (speechAudio !== audio) return;
+    speechAudio = null;
+    URL.revokeObjectURL(url);
+    speechUrls.delete(url);
+    nextSpeech();
+  };
+  audio.onended = finished;
+  audio.onerror = finished;
+  audio.play().catch(finished);
+}
+function queueSpeech(encoded) {
+  try {
+    const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
+    speechUrls.add(url);
+    speechQueue.push(url);
+    nextSpeech();
+  } catch {
+    // A broken audio piece should never interrupt reading the reply.
+  }
+}
+
 // The window is transparent, so it must never be larger than what is drawn.
 // Grow it before the bar grows and shrink it after, or the edges are cut off.
 let size = { width: 240, height: 42 },
@@ -167,6 +212,7 @@ function answerUpdate(action = "dismiss") {
   updateRequest = undefined;
 }
 function closeSheet() {
+  stopSpeaking();
   answerUpdate();
   carryOn = undefined;
   $("sheet").hidden = true;
@@ -175,6 +221,7 @@ function closeSheet() {
 }
 function openSheet(kind, ...nodes) {
   // A replacement can arrive without first closing the old sheet.
+  stopSpeaking();
   answerUpdate();
   carryOn = undefined;
   if (!$("settings").hidden) closeSettings();
@@ -383,6 +430,7 @@ function releaseDisplay() {
 }
 function reset() {
   version++;
+  stopSpeaking();
   releaseDisplay();
   clearTimeout(audioTimer);
   context?.close();
@@ -907,6 +955,7 @@ sky.on("ui", async (name, data) => {
       clearTimeout(startErrorTimer);
       if (mode === "waiting" || mode === "recording") break;
       if (voice) waiting = false;
+      stopSpeaking();
       show("working", data);
       break;
     case "listening":
@@ -931,7 +980,11 @@ sky.on("ui", async (name, data) => {
       record(data);
       break;
     case "end":
+      stopSpeaking();
       finish(data);
+      break;
+    case "speak":
+      if (data?.audio) queueSpeech(data.audio);
       break;
     case "busy":
       busy = data;

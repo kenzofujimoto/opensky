@@ -378,6 +378,13 @@ const screens = {
         ),
         way(
           "",
+          "key",
+          tr("Use OpenCode Go"),
+          tr("Uses your Go plan. Paste its key."),
+          "opencode",
+        ),
+        way(
+          "",
           "server",
           tr("Connect your own server"),
           tr("On your network or online, if it’s OpenAI compatible."),
@@ -813,6 +820,97 @@ const screens = {
       foot(next),
     );
     read();
+  },
+  opencode() {
+    const mine = token;
+    const service = serviceFor("opencode");
+    let chosen = prefs.models?.opencode || "deepseek-v4.1-flash";
+    if (!service.models.some((m) => m.id === chosen))
+      chosen = service.models[0].id;
+    const field = h("input.field", {
+      type: "password",
+      "aria-label": tr("OpenCode Go API key"),
+      placeholder: tr("Paste your OpenCode Go API key"),
+      autocomplete: "off",
+      spellcheck: "false",
+    });
+    const tag = h("span.tag");
+    const note = h("div");
+    note.replaceChildren(
+      safe(
+        tr("Encrypted on {computer}. Only ever sent to OpenCode.", {
+          computer: here(),
+        }),
+      ),
+    );
+    const error = h("div");
+    const models = choices(
+      tr("Model"),
+      service.models.map((m, i) => ({
+        value: m.id,
+        title: m.name,
+        detail: tr(m.detail),
+        badge: !i && service.models.length > 1 && tr("Suggested"),
+      })),
+      chosen,
+      (value) => {
+        chosen = value;
+      },
+    );
+    const next = primary(
+      tr("Connect"),
+      async () => {
+        if (next.disabled) return;
+        const key = field.value.trim();
+        if (!key) return;
+        next.disabled = true;
+        next.textContent = tr("Checking…");
+        tag.replaceChildren();
+        error.replaceChildren();
+        try {
+          const saved = await sky.invoke("connect", {
+            connection: "opencode",
+            model: chosen,
+            key,
+          });
+          if (mine !== token) return;
+          if (!saved) return;
+          prefs = saved;
+          field.value = "";
+          after();
+        } catch (problem) {
+          if (mine !== token) return;
+          tag.replaceChildren(h("i.st.no"), tr("Not accepted"));
+          error.replaceChildren(
+            h("p.tip.warn", { role: "alert" }, tr(reason(problem))),
+          );
+          next.textContent = tr("Try again");
+          next.disabled = false;
+        }
+      },
+      { disabled: true },
+    );
+    field.oninput = () => {
+      tag.replaceChildren();
+      error.replaceChildren();
+      next.disabled = !field.value.trim();
+      next.textContent = tr("Connect");
+    };
+    field.onkeydown = (event) => {
+      if (event.key === "Enter" && !next.disabled) next.click();
+    };
+    show(
+      copy(
+        tr("Use OpenCode Go"),
+        tr(
+          "Paste the API key from your OpenCode Console. Requests use your Go plan allowance, not pay-as-you-go credit.",
+        ),
+        true,
+      ),
+      h(".card.in.d2", null, h(".keyw", null, field, tag), note, models, error),
+      foot(next),
+    );
+    field.focus();
   },
   server() {
     const mine = token;
