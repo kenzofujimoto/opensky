@@ -25,6 +25,9 @@ OpenCode Go**. Paste the personal API key from the
   If **Use balance** is on in the Console, it takes over after a Go limit is
   reached; keep it off to stay inside the plan.
 - `OPENCODE_API_KEY` can supply the key from the environment instead.
+- Voice is turned into text on this computer by the packaged Whisper server,
+  like DeepSeek and OpenRouter text models. Go models accept text and images,
+  not raw audio, so only the transcript and the screenshot are sent.
 - A setup previously saved as **Your own server** with the OpenCode Go address
   is moved to this connection on first start, including its key.
 

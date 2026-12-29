@@ -125,6 +125,42 @@ test("requests carry a stable OpenCode session id and keep the key private", asy
   );
 });
 
+test("voice is transcribed on this computer and never sent to OpenCode Go", async () => {
+  const sent = [];
+  const answers = [];
+  const client = new OpenCodeGo(
+    "oc_sk_test",
+    {
+      model: "deepseek-v4.1-flash",
+      preferences: "",
+      language: "en",
+      arm() {},
+      cancel() {},
+      status() {},
+      frame: async () => "data:image/jpeg;base64,AA==",
+      act: async () => {},
+      done: (text) => answers.push(text),
+      error: assert.fail,
+    },
+    async (url, init) => {
+      if (url === "http://127.0.0.1:8178/inference") {
+        assert.equal(await init.body.get("file").text(), "audio");
+        return Response.json({ text: "What is on screen?" });
+      }
+      sent.push(JSON.parse(init.body));
+      return Response.json({
+        choices: [{ message: { content: "A blue window." } }],
+      });
+    },
+  );
+  assert.equal(client.rate, 16000);
+  await client.ask(null, "data:audio/wav;base64,YXVkaW8=");
+  assert.deepEqual(answers, ["A blue window."]);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].messages.at(-1).content[0].text, "What is on screen");
+  assert.doesNotMatch(JSON.stringify(sent[0]), /input_audio|YXVkaW8=/);
+});
+
 test("usage returns the three plan meters and needs the key", async () => {
   let seen;
   const meters = await usage("oc_sk_test", async (url, init) => {

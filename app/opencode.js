@@ -1,5 +1,5 @@
 const { randomBytes } = require("node:crypto");
-const ChatCompletions = require("./chat-completions");
+const { WhisperGateway } = require("./vercel");
 const { refusal, serviceError } = require("./chat-stream");
 
 const base = "https://opencode.ai/inference/go";
@@ -137,7 +137,9 @@ async function checkKey(key, request = fetch) {
   throw serviceError("OpenCode Go", status);
 }
 
-class OpenCodeGo extends ChatCompletions {
+// Go models take text and pictures, so voice stays on this computer and is
+// transcribed by the packaged Whisper server before anything is sent.
+class OpenCodeGo extends WhisperGateway {
   static label = "OpenCode Go";
 
   constructor(key, callbacks, request = fetch) {
